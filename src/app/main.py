@@ -46,3 +46,4 @@ def get_item(item_id: int) -> Item:
 def delete_item(item_id: int) -> None:
     if not storage.delete(item_id):
         raise HTTPException(status_code=404, detail="Запис не знайдено")
+    print(f"Видалено запис {item_id}")
