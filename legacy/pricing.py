@@ -29,42 +29,51 @@ INTERNATIONAL_DELIVERY_REDUCED = 100
 
 
 def calculate_order_total(items, customer_type, promo_code, region):
-    total = 0
-    for item in items:
-        if item["quantity"] > 0:
-            if item["price"] > 0:
-                line = item["price"] * item["quantity"]
-                if item["quantity"] >= BULK_QUANTITY:
-                    line = line - line * BULK_DISCOUNT
-                total = total + line
-
-    if customer_type in CUSTOMER_DISCOUNTS:
-        large_rate, medium_rate = CUSTOMER_DISCOUNTS[customer_type]
-        if total > LARGE_ORDER:
-            total = total - total * large_rate
-        elif total > MEDIUM_ORDER:
-            total = total - total * medium_rate
-
-    if promo_code == "WELCOME":
-        total = total - total * WELCOME_DISCOUNT
-    if promo_code == "SPRING":
-        if total > SPRING_MIN_TOTAL:
-            total = total - SPRING_AMOUNT_OFF
-
-    if region == "local":
-        delivery = 0
-    elif region == "national":
-        if total > FREE_DELIVERY_FROM:
-            delivery = 0
-        else:
-            delivery = NATIONAL_DELIVERY
-    else:
-        if total > FREE_DELIVERY_FROM:
-            delivery = INTERNATIONAL_DELIVERY_REDUCED
-        else:
-            delivery = INTERNATIONAL_DELIVERY
-
-    total = total + delivery
+    total = items_subtotal(items)
+    total = apply_customer_discount(total, customer_type)
+    total = apply_promo_code(total, promo_code)
+    total = total + delivery_cost(total, region)
     if total < 0:
         total = 0
     return round(total, 2)
+
+
+def items_subtotal(items):
+    total = 0
+    for item in items:
+        if item["quantity"] <= 0 or item["price"] <= 0:
+            continue
+        line = item["price"] * item["quantity"]
+        if item["quantity"] >= BULK_QUANTITY:
+            line = line - line * BULK_DISCOUNT
+        total = total + line
+    return total
+
+
+def apply_customer_discount(total, customer_type):
+    if customer_type not in CUSTOMER_DISCOUNTS:
+        return total
+    large_rate, medium_rate = CUSTOMER_DISCOUNTS[customer_type]
+    if total > LARGE_ORDER:
+        return total - total * large_rate
+    if total > MEDIUM_ORDER:
+        return total - total * medium_rate
+    return total
+
+
+def apply_promo_code(total, promo_code):
+    if promo_code == "WELCOME":
+        return total - total * WELCOME_DISCOUNT
+    if promo_code == "SPRING" and total > SPRING_MIN_TOTAL:
+        return total - SPRING_AMOUNT_OFF
+    return total
+
+
+def delivery_cost(total, region):
+    if region == "local":
+        return 0
+    if region == "national":
+        return 0 if total > FREE_DELIVERY_FROM else NATIONAL_DELIVERY
+    if total > FREE_DELIVERY_FROM:
+        return INTERNATIONAL_DELIVERY_REDUCED
+    return INTERNATIONAL_DELIVERY
