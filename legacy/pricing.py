@@ -11,12 +11,12 @@ BULK_DISCOUNT = 0.05
 LARGE_ORDER = 1000
 MEDIUM_ORDER = 500
 
-REGULAR_LARGE_DISCOUNT = 0.1
-REGULAR_MEDIUM_DISCOUNT = 0.05
-VIP_LARGE_DISCOUNT = 0.15
-VIP_MEDIUM_DISCOUNT = 0.1
-STAFF_LARGE_DISCOUNT = 0.2
-STAFF_MEDIUM_DISCOUNT = 0.15
+# Знижка за типом клієнта: (для суми понад LARGE_ORDER, для суми понад MEDIUM_ORDER).
+CUSTOMER_DISCOUNTS = {
+    "regular": (0.1, 0.05),
+    "vip": (0.15, 0.1),
+    "staff": (0.2, 0.15),
+}
 
 WELCOME_DISCOUNT = 0.05
 SPRING_MIN_TOTAL = 300
@@ -38,21 +38,12 @@ def calculate_order_total(items, customer_type, promo_code, region):
                     line = line - line * BULK_DISCOUNT
                 total = total + line
 
-    if customer_type == "regular":
+    if customer_type in CUSTOMER_DISCOUNTS:
+        large_rate, medium_rate = CUSTOMER_DISCOUNTS[customer_type]
         if total > LARGE_ORDER:
-            total = total - total * REGULAR_LARGE_DISCOUNT
+            total = total - total * large_rate
         elif total > MEDIUM_ORDER:
-            total = total - total * REGULAR_MEDIUM_DISCOUNT
-    elif customer_type == "vip":
-        if total > LARGE_ORDER:
-            total = total - total * VIP_LARGE_DISCOUNT
-        elif total > MEDIUM_ORDER:
-            total = total - total * VIP_MEDIUM_DISCOUNT
-    elif customer_type == "staff":
-        if total > LARGE_ORDER:
-            total = total - total * STAFF_LARGE_DISCOUNT
-        elif total > MEDIUM_ORDER:
-            total = total - total * STAFF_MEDIUM_DISCOUNT
+            total = total - total * medium_rate
 
     if promo_code == "WELCOME":
         total = total - total * WELCOME_DISCOUNT
