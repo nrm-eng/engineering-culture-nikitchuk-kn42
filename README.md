@@ -38,11 +38,12 @@ main. Там все потрібне вже є.
 потрібен тільки Docker:
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/nrm-eng/engineering-culture-nikitchuk-kn42:v0.1.0
+docker run --rm -p 8000:8000 -e APP_ENV=production ghcr.io/nrm-eng/engineering-culture-nikitchuk-kn42:v0.1.1
 ```
 
 Перевірка та сама: `curl http://127.0.0.1:8000/health`, у відповіді є
-`"version":"0.1.0"`.
+`"version":"0.1.1"`. Без `-e APP_ENV` версія 0.1.1 не стартує. Як я на це натрапив і
+відкотився, описано в `docs/rollback.md`.
 
 ## Запуск з коду
 
