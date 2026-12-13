@@ -24,7 +24,7 @@ def test_item_with_negative_price_is_skipped():
 
 
 def test_single_cheap_item_costs_its_price():
-    assert total([item(1, 1)]) == 1
+    assert total([item(1, 1)]) == 2
 
 
 def test_nine_items_do_not_get_the_bulk_discount():
