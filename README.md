@@ -1,3 +1,5 @@
+[![CI](https://github.com/nrm-eng/engineering-culture-nikitchuk-kn42/actions/workflows/ci.yml/badge.svg)](https://github.com/nrm-eng/engineering-culture-nikitchuk-kn42/actions/workflows/ci.yml)
+
 # Helpdesk кафедри
 
 Це сервіс для заявок про технічні проблеми на кафедрі. Студенти або викладачі
