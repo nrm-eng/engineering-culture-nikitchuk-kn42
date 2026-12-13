@@ -25,13 +25,26 @@
 
 ## Що потрібно встановити
 
-Python 3.12 або новіший, `git` і `make`.
+Python 3.12 або новіший, `git` і `make`. Для запуску з релізу і для `make build`
+потрібен ще Docker.
 
 Якщо `make` або Python не ставиться, можна нічого не ставити і відкрити
 репозиторій у GitHub Codespaces: Code → Codespaces → Create codespace on
 main. Там все потрібне вже є.
 
-## Запуск
+## Запуск з релізу
+
+Готовий образ кожної версії лежить у GitHub Container Registry. Для запуску
+потрібен тільки Docker:
+
+```bash
+docker run --rm -p 8000:8000 ghcr.io/nrm-eng/engineering-culture-nikitchuk-kn42:v0.1.0
+```
+
+Перевірка та сама: `curl http://127.0.0.1:8000/health`, у відповіді є
+`"version":"0.1.0"`.
+
+## Запуск з коду
 
 ```bash
 git clone https://github.com/nrm-eng/engineering-culture-nikitchuk-kn42.git
