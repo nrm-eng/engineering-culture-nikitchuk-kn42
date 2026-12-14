@@ -22,7 +22,8 @@ WELCOME_DISCOUNT = 0.05
 SPRING_MIN_TOTAL = 300
 SPRING_AMOUNT_OFF = 50
 
-FREE_DELIVERY_FROM = 800
+# Понад цю суму національна доставка безкоштовна, міжнародна дешевша.
+DELIVERY_DISCOUNT_FROM = 800
 NATIONAL_DELIVERY = 60
 INTERNATIONAL_DELIVERY = 150
 INTERNATIONAL_DELIVERY_REDUCED = 100
@@ -87,9 +88,9 @@ def delivery_cost(total, region):
     if region == "local":
         return 0
     if region == "national":
-        return 0 if total > FREE_DELIVERY_FROM else NATIONAL_DELIVERY
+        return 0 if total > DELIVERY_DISCOUNT_FROM else NATIONAL_DELIVERY
     # Сюди доходить будь-який інший регіон, зокрема None і помилка в написанні:
     # як і в старому else, він платить за міжнародну доставку.
-    if total > FREE_DELIVERY_FROM:
+    if total > DELIVERY_DISCOUNT_FROM:
         return INTERNATIONAL_DELIVERY_REDUCED
     return INTERNATIONAL_DELIVERY
