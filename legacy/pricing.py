@@ -88,6 +88,8 @@ def delivery_cost(total, region):
         return 0
     if region == "national":
         return 0 if total > FREE_DELIVERY_FROM else NATIONAL_DELIVERY
+    # Сюди доходить будь-який інший регіон, зокрема None і помилка в написанні:
+    # як і в старому else, він платить за міжнародну доставку.
     if total > FREE_DELIVERY_FROM:
         return INTERNATIONAL_DELIVERY_REDUCED
     return INTERNATIONAL_DELIVERY
