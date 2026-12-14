@@ -41,6 +41,9 @@ def calculate_order_total(items, customer_type, promo_code, region):
 def items_subtotal(items):
     total = 0
     for item in items:
+        # Не спрощувати до <= 0: для NaN порівняння <= 0 дає False, і рядок з NaN
+        # потрапив би в суму. Старий код рахував рядок, лише коли обидва значення
+        # більші за нуль, і not (... > 0) робить так само.
         if not (item["quantity"] > 0 and item["price"] > 0):
             continue
         line = item["price"] * item["quantity"]
@@ -63,6 +66,9 @@ def apply_customer_discount(total, customer_type):
 
 
 def discount_rates(customer_type):
+    # Не замінювати на CUSTOMER_DISCOUNTS.get(customer_type): для нехешованого
+    # customer_type, наприклад списку, .get дає TypeError. Старий код через ==
+    # повертав суму без знижки. Рефакторинг поведінку не міняє.
     for name, rates in CUSTOMER_DISCOUNTS.items():
         if customer_type == name:
             return rates
