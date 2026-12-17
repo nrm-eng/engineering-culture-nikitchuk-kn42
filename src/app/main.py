@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus
-from app.storage import storage
+from app.storage import StorageFullError, storage
 from app.summary import router as summary_router
 
 app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.lifespan)
@@ -41,7 +41,12 @@ def list_items(
 
 @app.post("/items", response_model=Item, status_code=201)
 def create_item(payload: ItemCreate) -> Item:
-    item = storage.add(payload)
+    try:
+        item = storage.add(payload)
+    except StorageFullError:
+        raise HTTPException(
+            status_code=507, detail="Сховище заповнене, спробуйте пізніше"
+        ) from None
     print(f"Створено запис {item.id}")
     return item
 
