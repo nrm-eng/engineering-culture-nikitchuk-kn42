@@ -5,12 +5,15 @@ from fastapi import FastAPI, HTTPException
 from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus
+from app.observability import install, log_event, setup_logging
 from app.storage import StorageFullError, storage
 from app.summary import router as summary_router
 
 app = FastAPI(title=settings.app_name, version=__version__, lifespan=settings.lifespan)
 
-print(f"Стартує {settings.app_name}, оточення {settings.app_env}")
+setup_logging()
+install(app)
+log_event("service.start", name=settings.app_name, env=settings.app_env, version=__version__)
 app.include_router(summary_router)
 
 
@@ -47,7 +50,7 @@ def create_item(payload: ItemCreate) -> Item:
         raise HTTPException(
             status_code=507, detail="Сховище заповнене, спробуйте пізніше"
         ) from None
-    print(f"Створено запис {item.id}")
+    log_event("item.created", item_id=item.id)
     return item
 
 
