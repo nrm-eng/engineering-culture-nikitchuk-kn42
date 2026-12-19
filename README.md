@@ -79,6 +79,7 @@ curl http://127.0.0.1:8000/items/1
 | `GET /items/{id}` | показує одну заявку за номером, 404 якщо такої немає |
 | `DELETE /items/{id}` | видаляє помилкову заявку, 404 якщо такої немає |
 | `GET /summary` | текстове зведення заявок для розсилки, потрібен заголовок `X-Internal-Key`, без нього 401, без `INTERNAL_API_KEY` в оточенні 503. З'явився після релізу `v0.1.1`, тому в образі `v0.1.1` відповідає 404, перевіряйте його запуском з коду |
+| `GET /metrics` | лічильники з моменту старту: `requests_total`, `errors_total` (тільки 5xx), `status_codes` і `duration_ms_p95`. Кожна відповідь сервісу має заголовок `X-Request-ID`, за ним запит шукається в лозі. З'явився після релізу `v0.1.1`, у цьому образі відповідає 404 |
 
 ## Конфігурація
 
@@ -101,12 +102,12 @@ make test
 make lint
 ```
 
-`make test` закінчується рядком `60 passed`, `make lint` рядком `All checks passed!`. Ці ж команди запускає CI на кожному pull request.
+`make test` закінчується рядком `64 passed`, `make lint` рядком `All checks passed!`. Ці ж команди запускає CI на кожному pull request.
 
 ## Документація
 
 - Сайт документації: https://nrm-eng.github.io/engineering-culture-nikitchuk-kn42/
-- Тека [docs/](docs/): [runbook](docs/runbook.md), [безпека](docs/security.md), [відкат](docs/rollback.md), [рішення в ADR](docs/adr/), [CI](docs/ci.md)
+- Тека [docs/](docs/): [runbook](docs/runbook.md), [безпека](docs/security.md), [SLO](docs/slo.md), [відкат](docs/rollback.md), [рішення в ADR](docs/adr/), [CI](docs/ci.md)
 - Правила роботи, Definition of Done, гілки і коміти: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Зміни між версіями: [CHANGELOG.md](CHANGELOG.md)
 
