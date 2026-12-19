@@ -8,7 +8,6 @@
 
 from datetime import UTC, datetime
 
-from app.archive import window
 from app.models import Item, ItemCreate
 
 # Заявки живуть у пам'яті процесу, тому їх кількість обмежена: без межі
@@ -39,9 +38,7 @@ class ItemStorage:
         return item
 
     def list_all(self) -> list[Item]:
-        items = list(self._items.values())
-        window.observe(len(items))
-        return items
+        return list(self._items.values())
 
     def get(self, item_id: int) -> Item | None:
         return self._items.get(item_id)
