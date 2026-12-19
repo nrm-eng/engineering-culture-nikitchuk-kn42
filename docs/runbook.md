@@ -29,6 +29,13 @@ curl -s http://127.0.0.1:8000/health
 {"status":"ok","version":"0.1.1"}
 ```
 
+Той самий запит з кодом виходу 0 або 1, для скриптів і перевірки о третій ночі, і лічильники запитів з моменту старту:
+
+```bash
+python3 tools/healthcheck.py http://127.0.0.1:8000
+curl -s http://127.0.0.1:8000/metrics
+```
+
 Якщо відповіді немає, перевірити, чи контейнер узагалі працює:
 
 ```bash
@@ -37,7 +44,14 @@ docker ps --filter name=helpdesk
 
 ## Де логи
 
-`make run` пише логи в той самий термінал. Логи контейнера:
+Логи це JSON, один рядок на запит, з полями `ts`, `request_id`, `path`, `status` і `duration_ms`. `make run` пише їх у термінал, у файл їх зберігає `make run > service.log 2>&1`. Помилки за останній прогін і запит, на який скаржиться користувач, за його заголовком `X-Request-ID`:
+
+```bash
+grep '"status": 5' service.log | tail -5
+grep '<request_id>' service.log
+```
+
+Логи контейнера:
 
 ```bash
 docker logs --tail 50 helpdesk
