@@ -6,6 +6,7 @@ from app import __version__
 from app.config import settings
 from app.models import Item, ItemCreate, ItemStatus
 from app.observability import install, log_event, setup_logging
+from app.reports import router as reports_router
 from app.storage import StorageFullError, storage
 from app.summary import router as summary_router
 
@@ -15,6 +16,7 @@ setup_logging()
 install(app)
 log_event("service.start", name=settings.app_name, env=settings.app_env, version=__version__)
 app.include_router(summary_router)
+app.include_router(reports_router)
 
 
 @app.get("/health")
