@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 
 from app import __version__
 from app.config import settings
-from app.models import Item, ItemCreate, ItemStatus
+from app.models import Item, ItemCreate, ItemStatus, ItemUpdate
 from app.observability import install, log_event, setup_logging
 from app.reports import router as reports_router
 from app.storage import StorageFullError, storage
@@ -61,6 +61,16 @@ def get_item(item_id: int) -> Item:
     item = storage.get(item_id)
     if item is None:
         raise HTTPException(status_code=404, detail="Запис не знайдено")
+    return item
+
+
+@app.patch("/items/{item_id}", response_model=Item)
+def update_item(item_id: int, payload: ItemUpdate) -> Item:
+    changes = payload.model_dump(exclude_unset=True)
+    item = storage.update(item_id, changes)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Запис не знайдено")
+    log_event("item.updated", item_id=item.id, fields=sorted(changes))
     return item
 
 
